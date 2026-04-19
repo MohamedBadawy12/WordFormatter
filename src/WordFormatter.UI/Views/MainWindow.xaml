@@ -1,0 +1,1037 @@
+<Window x:Class="WordFormatter.UI.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:WordFormatter.UI.ViewModels"
+        xmlns:conv="clr-namespace:WordFormatter.UI.Converters"
+        Title="Word Formatter - منسق المستندات"
+        Width="1100" Height="760"
+        MinWidth="900" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+
+        <!-- ══ Converters ══ -->
+        <conv:BoolToVisibilityConverter      x:Key="BoolToVis"/>
+        <conv:AlignmentToIndexConverter      x:Key="AlignToIndex"/>
+        <conv:DirectionToIndexConverter      x:Key="DirToIndex"/>
+        <conv:TableAlignmentToIndexConverter x:Key="TableAlignToIndex"/>
+
+        <!-- ══ Colors ══ -->
+        <SolidColorBrush x:Key="PrimaryBrush"       Color="#1F3864"/>
+        <SolidColorBrush x:Key="AccentBrush"        Color="#2E75B6"/>
+        <SolidColorBrush x:Key="AccentLightBrush"   Color="#D6E4F0"/>
+        <SolidColorBrush x:Key="BackgroundBrush"    Color="#F5F7FA"/>
+        <SolidColorBrush x:Key="SurfaceBrush"       Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SurfaceAltBrush"    Color="#EEF2F7"/>
+        <SolidColorBrush x:Key="BorderBrush"        Color="#D0D7E3"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush"   Color="#1A1A2E"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6B7280"/>
+        <SolidColorBrush x:Key="ErrorBrush"         Color="#E74C3C"/>
+
+        <!-- ══ PrimaryButton ══ -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background"      Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="14"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Padding"         Value="20,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ SecondaryButton ══ -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="Foreground"      Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="13"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Padding"         Value="14,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource AccentBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentLightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ DangerButton ══ -->
+        <Style x:Key="DangerButton" TargetType="Button">
+            <Setter Property="Background"      Value="{StaticResource ErrorBrush}"/>
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="13"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Padding"         Value="14,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ ModernTextBox ══ -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="13"/>
+            <Setter Property="Foreground"      Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="BorderBrush"     Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"         Value="8,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush"     Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="bd" Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ ModernComboBox ══ -->
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="13"/>
+            <Setter Property="Padding"         Value="8,5"/>
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="BorderBrush"     Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height"          Value="34"/>
+        </Style>
+
+        <!-- ══ ModernCheckBox ══ -->
+        <Style x:Key="ModernCheckBox" TargetType="CheckBox">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize"   Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Margin"     Value="0,5"/>
+            <Setter Property="Cursor"     Value="Hand"/>
+        </Style>
+
+        <!-- ══ ModernSlider ══ -->
+        <Style x:Key="ModernSlider" TargetType="Slider">
+            <Setter Property="Foreground"        Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Height"            Value="20"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- ══ SectionHeader ══ -->
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily"  Value="Segoe UI"/>
+            <Setter Property="FontSize"    Value="13"/>
+            <Setter Property="FontWeight"  Value="SemiBold"/>
+            <Setter Property="Foreground"  Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Margin"      Value="0,0,0,10"/>
+        </Style>
+
+        <!-- ══ FieldLabel ══ -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily"        Value="Segoe UI"/>
+            <Setter Property="FontSize"          Value="12"/>
+            <Setter Property="Foreground"        Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin"            Value="0,0,0,4"/>
+        </Style>
+
+        <!-- ══ Card ══ -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="BorderBrush"     Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"    Value="8"/>
+            <Setter Property="Padding"         Value="16"/>
+            <Setter Property="Margin"          Value="0,0,0,12"/>
+        </Style>
+
+        <!-- ══ ModernTabItem ══ -->
+        <Style x:Key="ModernTabItem" TargetType="TabItem">
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="13"/>
+            <Setter Property="Padding"         Value="16,8"/>
+            <Setter Property="Foreground"      Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="tabBorder"
+                                Padding="{TemplateBinding Padding}"
+                                Cursor="Hand">
+                            <TextBlock x:Name="tabText"
+                                       Text="{TemplateBinding Header}"
+                                       Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="tabBorder" Property="BorderBrush"    Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="tabBorder" Property="BorderThickness" Value="0,0,0,2"/>
+                                <Setter TargetName="tabText"   Property="Foreground"      Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="tabText"   Property="FontWeight"      Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="tabBorder" Property="Background" Value="{StaticResource AccentLightBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ══ ModernProgressBar ══ -->
+        <Style x:Key="ModernProgressBar" TargetType="ProgressBar">
+            <Setter Property="Height"          Value="8"/>
+            <Setter Property="Background"      Value="{StaticResource SurfaceAltBrush}"/>
+            <Setter Property="Foreground"      Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border CornerRadius="4" Background="{TemplateBinding Background}">
+                            <Border x:Name="PART_Track">
+                                <Border x:Name="PART_Indicator"
+                                        Background="{TemplateBinding Foreground}"
+                                        CornerRadius="4"
+                                        HorizontalAlignment="Left"/>
+                            </Border>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!--                      MAIN LAYOUT                          -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <Grid Background="{StaticResource BackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56"/>
+            <!-- Header     -->
+            <RowDefinition Height="Auto"/>
+            <!-- File Bar   -->
+            <RowDefinition Height="*"/>
+            <!-- Content    -->
+            <RowDefinition Height="Auto"/>
+            <!-- Progress   -->
+            <RowDefinition Height="28"/>
+            <!-- Status Bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ══ HEADER ═══════════════════════════════════════════ -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}">
+            <Grid Margin="20,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="📄" FontSize="24" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock Text="Word Formatter"
+                                   FontSize="18" FontWeight="Bold"
+                                   Foreground="White" FontFamily="Segoe UI"/>
+                        <TextBlock Text="منسق ملفات Word الاحترافي"
+                                   FontSize="11" Foreground="#B0C8E8" FontFamily="Segoe UI"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Preset buttons — shifted left away from the logo -->
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center" Width="795" Margin="203,0,0,0">
+                    <TextBlock Text="الإعدادات المحفوظة:"
+                               Foreground="#B0C8E8" FontFamily="Segoe UI"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox Width="160" Height="30"
+                              ItemsSource="{Binding Presets}"
+                              SelectedItem="{Binding SelectedPreset}"
+                              VerticalContentAlignment="Center"
+                              FontFamily="Segoe UI"/>
+                    <Button Content="تحميل" Margin="6,0,0,0" Padding="10,4"
+                            Command="{Binding LoadPresetCommand}"
+                            Style="{StaticResource SecondaryButton}" FontSize="12"/>
+                    <Button Content="حفظ" Margin="4,0,0,0" Padding="10,4"
+                            Command="{Binding SavePresetCommand}"
+                            Style="{StaticResource SecondaryButton}" FontSize="12"/>
+                    <Button Content="حذف" Margin="4,0,0,0" Padding="10,4"
+                            Command="{Binding DeletePresetCommand}"
+                            Style="{StaticResource DangerButton}" FontSize="12"/>
+                    <Button Content="إعادة ضبط" Margin="12,0,0,0" Padding="10,4"
+                            Command="{Binding ResetSettingsCommand}"
+                            Style="{StaticResource SecondaryButton}" FontSize="12"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══ FILE BAR ══════════════════════════════════════════ -->
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Input File -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="الملف الأصلي" Style="{StaticResource FieldLabel}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding InputFilePath, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 Style="{StaticResource ModernTextBox}"/>
+                        <Button Grid.Column="1"
+                                Content="📂 استعراض"
+                                Margin="8,0,0,0" Padding="12,6"
+                                Command="{Binding BrowseInputCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                FontSize="12"/>
+                    </Grid>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="←"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Bottom"
+                           Margin="0,0,0,6"
+                           Foreground="{StaticResource AccentBrush}"
+                           FontSize="18"/>
+
+                <!-- Output File -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="الملف الناتج" Style="{StaticResource FieldLabel}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding OutputFilePath}"
+                                 Style="{StaticResource ModernTextBox}"/>
+                        <Button Grid.Column="1"
+                                Content="📁 حفظ في"
+                                Margin="8,0,0,0" Padding="12,6"
+                                Command="{Binding BrowseOutputCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                FontSize="12"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Apply Button — same row level as Browse buttons -->
+                <Button Grid.Column="3"
+                        Content="⚡ تطبيق التنسيق"
+                        VerticalAlignment="Top"
+                        Height="42" Padding="20,0"
+                        Command="{Binding ApplyCommand}"
+                        Style="{StaticResource PrimaryButton}"
+                        FontSize="14" Grid.ColumnSpan="2" Margin="16,21,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- ══ MAIN CONTENT ══════════════════════════════════════ -->
+        <Grid Grid.Row="2" Margin="16,12,16,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="270"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Settings Tabs -->
+            <TabControl Grid.Column="0"
+                        Background="Transparent"
+                        BorderThickness="0">
+
+                <!-- ─ Tab 1: النص العربي ─────────────────────── -->
+                <TabItem Header="النص العربي" Style="{StaticResource ModernTabItem}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,8,0,0">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="📝 إعدادات النص العربي"
+                                               Style="{StaticResource SectionHeader}"/>
+
+                                    <TextBlock Text="نوع الخط العربي" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedItem="{Binding ArabicFontName}"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>Traditional Arabic</ComboBoxItem>
+                                        <ComboBoxItem>Arabic Typesetting</ComboBoxItem>
+                                        <ComboBoxItem>Simplified Arabic</ComboBoxItem>
+                                        <ComboBoxItem>Arabic</ComboBoxItem>
+                                        <ComboBoxItem>Cairo</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <TextBlock Text="حجم الخط" Style="{StaticResource FieldLabel}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Slider Value="{Binding ArabicFontSize}"
+                                                Minimum="8" Maximum="36"
+                                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="150" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding ArabicFontSize, StringFormat={}{0:0} pt}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" Width="45"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="المحاذاة" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedIndex="{Binding ArabicAlignment, Converter={StaticResource AlignToIndex}}"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>يمين</ComboBoxItem>
+                                        <ComboBoxItem>يسار</ComboBoxItem>
+                                        <ComboBoxItem>توسيط</ComboBoxItem>
+                                        <ComboBoxItem>ضبط (Justify)</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <TextBlock Text="تباعد الأسطر" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox Style="{StaticResource ModernComboBox}" Margin="0,0,0,10">
+                                        <ComboBoxItem>مفرد (1.0)</ComboBoxItem>
+                                        <ComboBoxItem>1.15</ComboBoxItem>
+                                        <ComboBoxItem IsSelected="True">1.5 (موصى به)</ComboBoxItem>
+                                        <ComboBoxItem>مزدوج (2.0)</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="مسافة قبل الفقرة (pt)"
+                                                       Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Text="{Binding ArabicSpaceBefore}"
+                                                     Style="{StaticResource ModernTextBox}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="مسافة بعد الفقرة (pt)"
+                                                       Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Text="{Binding ArabicSpaceAfter}"
+                                                     Style="{StaticResource ModernTextBox}"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Separator Margin="0,4,0,8"/>
+                                    <WrapPanel Orientation="Horizontal">
+                                        <CheckBox Content="غامق (Bold)"
+                                                  IsChecked="{Binding ArabicBold}"
+                                                  Style="{StaticResource ModernCheckBox}" Height="20" Width="111"/>
+                                        <CheckBox Content="مائل (Italic)"
+                                                  Style="{StaticResource ModernCheckBox}" Height="18" Width="107"/>
+                                        <CheckBox Content="تسطير (Underline)"
+                                                  Style="{StaticResource ModernCheckBox}" Width="133"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ─ Tab 2: النص الإنجليزي ──────────────────── -->
+                <TabItem Header="النص الإنجليزي" Style="{StaticResource ModernTabItem}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,8,0,0">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="🔤 إعدادات النص الإنجليزي"
+                                               Style="{StaticResource SectionHeader}"/>
+
+                                    <TextBlock Text="نوع الخط الإنجليزي" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedItem="{Binding EnglishFontName}"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>Times New Roman</ComboBoxItem>
+                                        <ComboBoxItem>Arial</ComboBoxItem>
+                                        <ComboBoxItem>Calibri</ComboBoxItem>
+                                        <ComboBoxItem>Georgia</ComboBoxItem>
+                                        <ComboBoxItem>Cambria</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <TextBlock Text="حجم الخط" Style="{StaticResource FieldLabel}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Slider Value="{Binding EnglishFontSize}"
+                                                Minimum="8" Maximum="36"
+                                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="150" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding EnglishFontSize, StringFormat={}{0:0} pt}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" Width="45"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="المحاذاة" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedIndex="{Binding EnglishAlignment, Converter={StaticResource AlignToIndex}}"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>يمين</ComboBoxItem>
+                                        <ComboBoxItem>يسار</ComboBoxItem>
+                                        <ComboBoxItem>توسيط</ComboBoxItem>
+                                        <ComboBoxItem>ضبط (Justify)</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <TextBlock Text="تباعد الأسطر" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox Style="{StaticResource ModernComboBox}" Margin="0,0,0,10">
+                                        <ComboBoxItem>مفرد (1.0)</ComboBoxItem>
+                                        <ComboBoxItem>1.15</ComboBoxItem>
+                                        <ComboBoxItem>1.5</ComboBoxItem>
+                                        <ComboBoxItem IsSelected="True">مزدوج (2.0)</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <Separator Margin="0,4,0,8"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox Content="غامق (Bold)"
+                                                  Style="{StaticResource ModernCheckBox}"
+                                                  Margin="0,0,20,0" Height="25"/>
+                                        <CheckBox Content="مائل (Italic)"
+                                                  Style="{StaticResource ModernCheckBox}"
+                                                  Margin="0,0,20,0" Height="25"/>
+                                        <CheckBox Content="تسطير"
+                                                  Style="{StaticResource ModernCheckBox}" Height="27"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ─ Tab 3: العناوين ─────────────────────────── -->
+                <TabItem Header="العناوين" Style="{StaticResource ModernTabItem}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,8,0,0">
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="عنوان رئيسي — Heading 1"
+                                               Style="{StaticResource SectionHeader}"
+                                               Foreground="#1F3864"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="الخط العربي" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Text="{Binding H1ArabicFont}"
+                                                     Style="{StaticResource ModernTextBox}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="الخط الإنجليزي" Style="{StaticResource FieldLabel}"/>
+                                            <TextBox Text="{Binding H1EnglishFont}"
+                                                     Style="{StaticResource ModernTextBox}"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="حجم الخط" Style="{StaticResource FieldLabel}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Slider Value="{Binding H1FontSize}"
+                                                Minimum="12" Maximum="36"
+                                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="150" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding H1FontSize, StringFormat={}{0:0} pt}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" Width="45"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="المحاذاة" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedIndex="{Binding H1Alignment, Converter={StaticResource AlignToIndex}}"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>يمين</ComboBoxItem>
+                                        <ComboBoxItem>يسار</ComboBoxItem>
+                                        <ComboBoxItem>توسيط</ComboBoxItem>
+                                        <ComboBoxItem>ضبط</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <CheckBox Content="غامق (Bold)"
+                                              IsChecked="{Binding H1Bold}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="عنوان فرعي — Heading 2"
+                                               Style="{StaticResource SectionHeader}"
+                                               Foreground="#2E75B6"/>
+
+                                    <TextBlock Text="حجم الخط" Style="{StaticResource FieldLabel}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Slider Value="{Binding H2FontSize}"
+                                                Minimum="10" Maximum="30"
+                                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="150" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding H2FontSize, StringFormat={}{0:0} pt}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" Width="45"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+
+                                    <CheckBox Content="غامق (Bold)"
+                                              IsChecked="{Binding H2Bold}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="عنوان فرعي — Heading 3"
+                                               Style="{StaticResource SectionHeader}"
+                                               Foreground="#5B8DB8"/>
+
+                                    <TextBlock Text="حجم الخط" Style="{StaticResource FieldLabel}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Slider Value="{Binding H3FontSize}"
+                                                Minimum="10" Maximum="28"
+                                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="150" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding H3FontSize, StringFormat={}{0:0} pt}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" Width="45"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ─ Tab 4: الجداول ──────────────────────────── -->
+                <TabItem Header="الجداول" Style="{StaticResource ModernTabItem}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,8,0,0">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="📊 إعدادات الجداول"
+                                               Style="{StaticResource SectionHeader}"/>
+
+                                    <TextBlock Text="خط الجدول" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedItem="{Binding TableBodyFont}"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>Arial</ComboBoxItem>
+                                        <ComboBoxItem>Calibri</ComboBoxItem>
+                                        <ComboBoxItem>Times New Roman</ComboBoxItem>
+                                        <ComboBoxItem>Traditional Arabic</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <TextBlock Text="حجم الخط" Style="{StaticResource FieldLabel}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Slider Value="{Binding TableBodyFontSize}"
+                                                Minimum="8" Maximum="16"
+                                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="150" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding TableBodyFontSize, StringFormat={}{0:0} pt}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" Width="45"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   FontFamily="Segoe UI"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="لون رأس الجدول"
+                                               Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox SelectedValue="{Binding TableHeaderBgColor}"
+                                              SelectedValuePath="Tag"
+                                              Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem Tag="2E75B6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#2E75B6" Margin="0,0,8,0"/>
+                                                <TextBlock Text="أزرق (الافتراضي)"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="1F3864">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#1F3864" Margin="0,0,8,0"/>
+                                                <TextBlock Text="كحلي داكن"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="203864">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#203864" Margin="0,0,8,0"/>
+                                                <TextBlock Text="أزرق داكن"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="70AD47">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#70AD47" Margin="0,0,8,0"/>
+                                                <TextBlock Text="أخضر"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="C00000">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#C00000" Margin="0,0,8,0"/>
+                                                <TextBlock Text="أحمر"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="7030A0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#7030A0" Margin="0,0,8,0"/>
+                                                <TextBlock Text="بنفسجي"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="404040">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#404040" Margin="0,0,8,0"/>
+                                                <TextBlock Text="رمادي غامق"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="BF8F00">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#BF8F00" Margin="0,0,8,0"/>
+                                                <TextBlock Text="ذهبي"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                        <ComboBoxItem Tag="000000">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" CornerRadius="3"
+                                                        Background="#000000" Margin="0,0,8,0"/>
+                                                <TextBlock Text="أسود"/>
+                                            </StackPanel>
+                                        </ComboBoxItem>
+                                    </ComboBox>
+
+                                    <TextBlock Text="محاذاة الجدول في الصفحة"
+                                               Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox Style="{StaticResource ModernComboBox}"
+                                              Margin="0,0,0,10">
+                                        <ComboBoxItem>يمين</ComboBoxItem>
+                                        <ComboBoxItem>يسار</ComboBoxItem>
+                                        <ComboBoxItem IsSelected="True">توسيط</ComboBoxItem>
+                                    </ComboBox>
+
+                                    <Separator Margin="0,4,0,8"/>
+                                    <CheckBox Content="إظهار حدود الجدول"
+                                              IsChecked="{Binding TableShowBorders}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                    <CheckBox Content="تلوين الصفوف بالتناوب"
+                                              IsChecked="{Binding TableUseAlternateColor}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ─ Tab 5: متقدمة ───────────────────────────── -->
+                <TabItem Header="متقدمة ⚙️" Style="{StaticResource ModernTabItem}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,8,0,0">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="إعدادات متقدمة"
+                                               Style="{StaticResource SectionHeader}"/>
+
+                                    <CheckBox Content="إزالة المسافات الزائدة تلقائياً"
+                                              IsChecked="{Binding AdvRemoveExtraSpaces}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                    <CheckBox Content="تصحيح علامات الترقيم العربية (، ؛ ؟)"
+                                              IsChecked="{Binding AdvFixArabicPunctuation}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                    <CheckBox Content="تصحيح علامات الاقتباس حسب اللغة"
+                                              IsChecked="{Binding AdvFixQuotationMarks}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+                                    <CheckBox Content="حذف الفقرات الفارغة"
+                                              IsChecked="{Binding AdvRemoveEmptyParagraphs}"
+                                              Style="{StaticResource ModernCheckBox}"/>
+
+                                    <Separator Margin="0,12"/>
+
+                                    <TextBlock Text="حساسية كشف النص العربي"
+                                               Style="{StaticResource SectionHeader}"
+                                               FontSize="12"/>
+                                    <TextBlock Text="نسبة الحروف العربية لاعتبار النص عربياً"
+                                               FontSize="11" FontFamily="Segoe UI"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,0,0,6"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Slider Value="{Binding Settings.Advanced.ArabicDetectionThreshold}"
+                                                Minimum="0.1" Maximum="0.9"
+                                                TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                                Width="160" Style="{StaticResource ModernSlider}"/>
+                                        <TextBlock Text="{Binding Settings.Advanced.ArabicDetectionThreshold, StringFormat={}{0:P0}}"
+                                                   Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" FontFamily="Segoe UI"
+                                                   Foreground="{StaticResource AccentBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+            </TabControl>
+
+            <!-- RIGHT PANEL ──────────────────────────────────── -->
+            <StackPanel Grid.Column="2">
+
+                <!-- Document Info -->
+                <Border Style="{StaticResource Card}"
+                        Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="📋 معلومات المستند"
+                                   Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="الفقرات الكلية"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontFamily="Segoe UI" FontSize="12"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1"
+                                       Text="{Binding DocInfo.TotalParagraphs}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Segoe UI"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="فقرات عربية"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontFamily="Segoe UI" FontSize="12"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1"
+                                       Text="{Binding DocInfo.ArabicParagraphs}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Segoe UI"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="فقرات إنجليزية"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontFamily="Segoe UI" FontSize="12"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1"
+                                       Text="{Binding DocInfo.EnglishParagraphs}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Segoe UI"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="عناوين"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontFamily="Segoe UI" FontSize="12"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1"
+                                       Text="{Binding DocInfo.TotalHeadings}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Segoe UI"/>
+
+                            <TextBlock Grid.Row="8" Grid.Column="0" Text="جداول"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontFamily="Segoe UI" FontSize="12"/>
+                            <TextBlock Grid.Row="8" Grid.Column="1"
+                                       Text="{Binding DocInfo.TotalTables}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       FontFamily="Segoe UI"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Processing status -->
+                <Border Style="{StaticResource Card}"
+                        Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="⏳ جاري المعالجة..."
+                                   Style="{StaticResource SectionHeader}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   TextWrapping="Wrap" FontSize="12" FontFamily="Segoe UI"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center" Margin="0,4"/>
+                        <Button Content="❌ إلغاء" Margin="0,8,0,0"
+                                Command="{Binding CancelCommand}"
+                                Style="{StaticResource DangerButton}"
+                                FontSize="12" Padding="12,6"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Open output -->
+                <Button Content="📂 فتح الملف المنسق"
+                        Margin="0,0,0,12"
+                        Command="{Binding OpenOutputCommand}"
+                        Style="{StaticResource SecondaryButton}"/>
+
+                <!-- Log -->
+                <Border Style="{StaticResource Card}" Height="220">
+                    <DockPanel LastChildFill="True">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Left"
+                                    Content="مسح"
+                                    Command="{Binding ClearLogCommand}"
+                                    Style="{StaticResource SecondaryButton}"
+                                    FontSize="11" Padding="8,2"/>
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="📜 سجل العمليات"
+                                       Style="{StaticResource SectionHeader}"
+                                       Margin="0" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                        <ListBox ItemsSource="{Binding LogMessages}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 FontFamily="Consolas"
+                                 FontSize="11"
+                                 Foreground="{StaticResource TextSecondaryBrush}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding"         Value="2,1"/>
+                                    <Setter Property="Background"      Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- ══ PROGRESS BAR ══════════════════════════════════════ -->
+        <Border Grid.Row="3"
+                Background="White"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="20,8"
+                Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,4">
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding ProgressValue, StringFormat={}{0}%}"
+                               FontWeight="SemiBold" FontFamily="Segoe UI"
+                               Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               FontSize="12" FontFamily="Segoe UI"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Right"/>
+                </DockPanel>
+                <ProgressBar Value="{Binding ProgressValue}"
+                             Maximum="100"
+                             Style="{StaticResource ModernProgressBar}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ══ STATUS BAR ════════════════════════════════════════ -->
+        <Border Grid.Row="4"
+                Background="{StaticResource PrimaryBrush}"
+                Padding="16,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left"
+                           Text="{Binding StatusMessage}"
+                           Foreground="#B0C8E8" FontSize="12" FontFamily="Segoe UI"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text="Word Formatter v1.0  |  C# WPF + OpenXml"
+                           Foreground="#6B8FAB" FontSize="11" FontFamily="Segoe UI"
+                           HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+    </Grid>
+</Window>
